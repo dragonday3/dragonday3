@@ -3,16 +3,16 @@
 
 One Kali Linux terminal running tmux, five panes:
   0 neofetch   skull logo + profile
-  1 nmap       Kairavi's repos shown as open services
+  1 nmap       Kairavi's repos as services; state/version live from tools/repos.json (tools/fetch.py)
   2 redops     kill chain, animated sweep
   3 grc        5x5 likelihood x impact risk matrix + frameworks
   4 git log    live recent commits (tools/recent_commits.json, written by the Action) + cert roadmap
-  5 geo        orbit animation + gdalinfo-style scene + NDVI raster with a satellite scan pass
+  5 geo        orbit animation + live geovault/geovault-infra status + NDVI raster with a satellite scan pass
 
 Self-contained SVG, stdlib only. CSS animations play inside GitHub's image proxy.
 Run:  py -3.10 tools/gen.py
 """
-import os, html, json, math
+import os, html, json, math, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "terminal.svg")
@@ -108,15 +108,46 @@ def pane_neofetch(x, y):
     return out
 
 
-SERVICES = [  # port, repo, description (from each repo's README)
-    ("22/tcp", "reconmap", "passive attack-surface intel · CT logs · shodan"),
-    ("80/tcp", "apifuzz", "OpenAPI spec → OWASP API Top 10 findings · SARIF"),
-    ("443/tcp", "vulnsight", "evidence-based vuln assessment · risk scoring"),
-    ("4444/tcp", "redops", "red team campaigns · ATT&CK TTPs · OPSEC checks"),
-    ("8080/tcp", "geovault", "geospatial web app · GeoServer · threat-modelled"),
-    ("8443/tcp", "credchain", "solidity credential verification · sepolia"),
-    ("31337/tcp", "stego", "PyQt6 image steganography · password lock"),
-]
+SERVICES = {  # repo -> (port, shown name, description from the repo's README); live data from repos.json
+    "reconmap": ("22/tcp", "reconmap", "passive attack-surface intel · CT · shodan"),
+    "fuzzowl": ("80/tcp", "fuzzowl", "OpenAPI → OWASP API Top 10 DAST · SARIF"),
+    "vulnsight": ("443/tcp", "vulnsight", "nmap→NVD CVEs · KEV+EPSS risk · fix verify"),
+    "redops": ("4444/tcp", "redops", "red team campaigns · ATT&CK TTPs · OPSEC"),
+    "geovault": ("8080/tcp", "geovault", "geospatial web app · GeoServer · threat model"),
+    "geovault-infra": ("6443/tcp", "geovault-infra", "terraform · hardened AWS ap-south-1"),
+    "credchain": ("8443/tcp", "credchain", "solidity credential verification · sepolia"),
+    "STEGANOGRAPHY-APPLICATION": ("31337/tcp", "stego", "PyQt6 image steganography · password lock"),
+}
+MAX_ROWS = 7
+
+
+def repos():
+    try:
+        with open(os.path.join(HERE, "repos.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def services(today=None):
+    """Rows (port, name, state, tag, desc) for the most recently pushed repos.
+    Curated repos always qualify; any other repo pushed in the last 30 days shows up on its own."""
+    today = today or datetime.date.today()
+    live = repos()
+    rows, extra = [], 0
+    for name in sorted(set(SERVICES) | set(live), key=lambda n: live.get(n, {}).get("pushed", ""), reverse=True):
+        info = live.get(name, {})
+        age = (today - datetime.date.fromisoformat(info["pushed"])).days if info.get("pushed") else 999
+        if name in SERVICES:
+            port, shown, desc = SERVICES[name]
+        elif age <= 30:
+            port, shown = f"{9000 + extra}/tcp", name.lower()[:14]
+            desc, extra = info.get("desc") or "new target — fingerprinting…", extra + 1
+        else:
+            continue
+        state = "open" if age <= 30 else "filtered" if age <= 180 else "closed"
+        rows.append((port, shown, state, info.get("tag") or "dev", desc))
+    return rows[:MAX_ROWS]
 
 
 def pane_nmap(x, y):
@@ -125,14 +156,19 @@ def pane_nmap(x, y):
     out.append(T(x, yy, [("Starting Nmap 7.95 ( https://nmap.org )", "dim")]))
     out.append(T(x, yy + LH, [("Nmap scan report for ", "text"), ("github.com/dragonday3", "cyan")]))
     out.append(T(x, yy + 2 * LH, [("Host is up (0.0031s latency).", "text")]))
-    out.append(T(x, yy + 3.5 * LH, [("PORT       STATE  SERVICE     VERSION", "yellow")], weight="bold"))
-    for i, (port, name, desc) in enumerate(SERVICES):
+    out.append(T(x, yy + 3.5 * LH, [(f"{'PORT':<10}{'STATE':<9}{'SERVICE':<15}{'VERSION':<8}INFO", "yellow")], weight="bold"))
+    rows = services()
+    col = {"open": "green", "filtered": "yellow", "closed": "red"}
+    for i, (port, name, state, tag, desc) in enumerate(rows):
         out.append(T(x, yy + (4.5 + i) * LH, [
-            (f"{port:<11}", "text"), ("open   ", "green"), (f"{name:<12}", "red"), (desc, "text")]))
-    ey = yy + (5 + len(SERVICES)) * LH
+            (f"{port:<10}", "text"), (f"{state:<9}", col[state]), (f"{name:<15}", "red"),
+            (f"{tag:<8}", "cyan"), (clip(desc, 45), "text")]))
+    ey = yy + (5 + MAX_ROWS) * LH
     out.append(T(x, ey, [("| vulners: ", "dim"), ("built from scratch in python — no black-box wrappers", "magenta")]))
     out.append(T(x, ey + LH, [("|_ ", "dim"), ("understand the attack before you automate it.", "magenta")]))
-    out.append(T(x, ey + 2.5 * LH, [("Nmap done: ", "text"), (f"{len(SERVICES)} services up", "green"), (" · scanned in 0.42 seconds", "text")]))
+    n_open = sum(r[2] == "open" for r in rows)
+    out.append(T(x, ey + 2.5 * LH, [("Nmap done: ", "text"), (f"{n_open} open", "green"),
+                                    (f" · {len(rows) - n_open} quiet · state = last push (≤30d open)", "text")]))
     return out
 
 
@@ -242,18 +278,21 @@ def pane_geo(x, y):
                f'<rect x="-14" y="-2" width="6" height="4" fill="{C["blue"]}"/><rect x="8" y="-2" width="6" height="4" fill="{C["blue"]}"/>'
                f'<animateMotion dur="8s" repeatCount="indefinite" path="{orbit}"/></g></g>')
     out.append(T(x, cy + r + 24, [("sun-synchronous", "cyan"), (" · 817 km · i 98.7°", "dim")], size=12))
-    # middle: gdalinfo-style scene metadata
+    # middle: live geovault / geovault-infra progress (README "Status:" lines via repos.json)
     mx, my = x + 340, y + 2 * LH + 16
+    live = repos()
+    gv, gi = live.get("geovault", {}), live.get("geovault-infra", {})
+    n = 57 - 10
     rows = [
-        [("Driver: ", "dim"), ("GTiff/GeoTIFF", "text")],
-        [("Size is ", "dim"), ("10980, 10980", "text"), (" · 13 bands", "dim")],
-        [("CRS: ", "dim"), ("WGS 84 / UTM 43N (EPSG:32643)", "yellow")],
-        [("Pixel Size = ", "dim"), ("(10.0, -10.0) m", "text")],
-        [("NDVI = ", "dim"), ("(NIR − RED) / (NIR + RED)", "green")],
+        [("geovault  ", "blue"), (clip(gv.get("status") or "in progress", n), "yellow")],
+        [("regions   ", "blue"), ("Melbourne · Bengaluru · Ahmedabad", "text")],
+        [("data      ", "blue"), ((gv["places"] + " real places · " if gv.get("places") else "") + "open data", "text")],
+        [("serves    ", "blue"), ("GeoServer · cloaked location sharing", "text")],
+        [("infra     ", "blue"), (clip(gi.get("status") or "in progress", n), "yellow")],
+        [("cloud     ", "blue"), ("terraform · AWS ap-south-1 (mumbai)", "text")],
         [("", "text")],
-        [("stack   ", "blue"), ("GeoServer · QGIS · GDAL · Bhuvan", "text")],
-        [("domain  ", "blue"), ("remote sensing · GIS · geoinformatics", "text")],
-        [("mission ", "blue"), ("space tech — ", "text"), ("ISRO track", "orange")],
+        [("domain    ", "blue"), ("remote sensing · GIS · geoinformatics", "text")],
+        [("mission   ", "blue"), ("space tech — ", "text"), ("ISRO track", "orange")],
     ]
     for i, row in enumerate(rows):
         out.append(T(mx, my + i * LH, row))
@@ -330,6 +369,8 @@ text{{font-family:{FONT};}}
 if __name__ == "__main__":
     svg = build()
     assert svg.count("<text") > 60 and "kairavi㉿kali" in svg
+    rows = services()
+    assert len(rows) <= MAX_ROWS and all(r[2] in ("open", "filtered", "closed") for r in rows)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(svg)

@@ -1,5 +1,5 @@
 name: live-terminal
-# Refresh assets/terminal.svg with the latest public commits.
+# Refresh assets/terminal.svg: latest public commits + repo progress (tools/fetch.py).
 on:
   schedule:
     - cron: "0 */6 * * *"      # every 6 hours
@@ -27,6 +27,12 @@ jobs:
             --jq '[.items[] | {repo:.repository.name, sha:(.sha[0:7]), date:(.commit.author.date[0:10]), msg:(.commit.message|split("\n")[0])}] | .[0:5]' \
             > tools/recent_commits.json
           cat tools/recent_commits.json
+
+      - name: Fetch repo progress (push dates, tags, README status lines)
+        continue-on-error: true       # a failed fetch keeps the last good tools/repos.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/fetch.py
 
       - name: Regenerate terminal and commit if changed
         run: |

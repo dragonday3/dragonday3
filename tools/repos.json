@@ -1,0 +1,93 @@
+{
+ "AI-CHATBOT-WITH-NLP": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-02-13",
+  "status": null,
+  "tag": null
+ },
+ "API-INTEGRATION-AND-DATA-VISUALIZATION": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-01-31",
+  "status": null,
+  "tag": null
+ },
+ "AUTOMATED-REPORT-GENERATION": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-02-06",
+  "status": null,
+  "tag": null
+ },
+ "MACHINE-LEARNING-MODEL-IMPLEMENTATION": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-02-19",
+  "status": null,
+  "tag": null
+ },
+ "PLANT-DISEASE-DETECTION-SYSTEM": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-04-25",
+  "status": null,
+  "tag": null
+ },
+ "STEGANOGRAPHY-APPLICATION": {
+  "desc": null,
+  "places": null,
+  "pushed": "2025-02-26",
+  "status": null,
+  "tag": null
+ },
+ "credchain": {
+  "desc": null,
+  "places": null,
+  "pushed": "2026-09-28",
+  "status": null,
+  "tag": null
+ },
+ "fuzzowl": {
+  "desc": "OWASP API Top 10 DAST scanner for REST APIs: security tests from OpenAPI, Swagger, Postman or HAR (BOLA, BFLA, SSRF, JWT attacks); SARIF for GitHub Code Scanning. pip install fuzzowl",
+  "places": null,
+  "pushed": "2026-11-24",
+  "status": null,
+  "tag": "v0.2.1"
+ },
+ "geovault": {
+  "desc": null,
+  "places": "29,402",
+  "pushed": "2026-11-29",
+  "status": "Milestone 13 — threat model and test plan",
+  "tag": null
+ },
+ "geovault-infra": {
+  "desc": null,
+  "places": null,
+  "pushed": "2026-11-29",
+  "status": "milestones C1–C3, local only",
+  "tag": null
+ },
+ "reconmap": {
+  "desc": null,
+  "places": null,
+  "pushed": "2026-11-23",
+  "status": null,
+  "tag": "v0.1.0"
+ },
+ "redops": {
+  "desc": null,
+  "places": null,
+  "pushed": "2026-06-04",
+  "status": null,
+  "tag": "v0.1.0"
+ },
+ "vulnsight": {
+  "desc": "Vulnerability assessment & remediation platform: Nmap → NVD CVE correlation (CVSS v2–v4), risk prioritization with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI · Celery · PostgreSQL · Next.js",
+  "places": null,
+  "pushed": "2026-11-26",
+  "status": null,
+  "tag": null
+ }
+}
