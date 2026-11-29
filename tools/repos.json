@@ -69,6 +69,20 @@
   "status": "milestones C1–C3, local only",
   "tag": null
  },
+ "iso27001-dpdp-assessment": {
+  "desc": "ISO/IEC 27001:2022 gap assessment + DPDP Act 2023 readiness mapping for a fictional Indian fintech: all 93 Annex A controls, SoA, 26-risk register, CERT-In/RBI/PCI DSS context, policies, TPRM questionnaire and 30/60/90 roadmap. Portfolio exercise, not a certification audit.",
+  "places": null,
+  "pushed": "2026-11-29",
+  "status": null,
+  "tag": "v1.0.0"
+ },
+ "purple-detection-lab": {
+  "desc": "Detection-as-code purple-team lab: Sigma rules mapped to MITRE ATT&CK, converted to Splunk SPL, Sentinel KQL, Elastic and QRadar, and scored on held-out Windows EVTX plus a Docker attack chain against a pre-registered protocol and a SigmaHQ baseline. Work in progress: protocol published, rules next.",
+  "places": null,
+  "pushed": "2026-11-29",
+  "status": "Windows rules written on dev data; held-out evaluation not run yet",
+  "tag": "baseline-run-1"
+ },
  "reconmap": {
   "desc": null,
   "places": null,
