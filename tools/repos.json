@@ -58,14 +58,14 @@
  "geovault": {
   "desc": null,
   "places": "29,402",
-  "pushed": "2026-11-29",
+  "pushed": "2026-11-30",
   "status": "Milestone 13 — threat model and test plan",
   "tag": null
  },
  "geovault-infra": {
   "desc": null,
   "places": null,
-  "pushed": "2026-11-29",
+  "pushed": "2026-11-30",
   "status": "milestones C1–C3, local only",
   "tag": null
  },
@@ -79,8 +79,8 @@
  "purple-detection-lab": {
   "desc": "Detection-as-code purple-team lab: Sigma rules mapped to MITRE ATT&CK, converted to Splunk SPL, Sentinel KQL, Elastic and QRadar, and scored on held-out Windows EVTX plus a Docker attack chain against a pre-registered protocol and a SigmaHQ baseline. Work in progress: protocol published, rules next.",
   "places": null,
-  "pushed": "2026-11-29",
-  "status": "Windows rules written on dev data; held-out evaluation not run yet",
+  "pushed": "2026-11-30",
+  "status": "registered held-out run done; see [RESULTS.md](RESULTS.md)",
   "tag": "baseline-run-1"
  },
  "reconmap": {
