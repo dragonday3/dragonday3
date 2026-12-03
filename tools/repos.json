@@ -58,14 +58,14 @@
  "geovault": {
   "desc": null,
   "places": "29,402",
-  "pushed": "2026-11-30",
+  "pushed": "2026-12-03",
   "status": "Milestone 13 — threat model and test plan",
   "tag": null
  },
  "geovault-infra": {
   "desc": null,
   "places": null,
-  "pushed": "2026-11-30",
+  "pushed": "2026-12-03",
   "status": "milestones C1–C3, local only",
   "tag": null
  },
