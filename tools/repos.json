@@ -41,6 +41,20 @@
   "status": null,
   "tag": null
  },
+ "android-masvs-assessment": {
+  "desc": "Android MASVS v2 assessment of intentionally vulnerable training apps (pre-registered, method-coverage reporting)",
+  "places": null,
+  "pushed": "2026-12-06",
+  "status": null,
+  "tag": null
+ },
+ "appsec-pipeline": {
+  "desc": "White-box AppSec: manual secure code review, custom Semgrep/CodeQL rules with held-out evaluation, SAST benchmark, CI security gate",
+  "places": null,
+  "pushed": "2026-12-06",
+  "status": "scaffold and pre-registration only",
+  "tag": "prereg-v1"
+ },
  "credchain": {
   "desc": null,
   "places": null,
@@ -72,7 +86,7 @@
  "iso27001-dpdp-assessment": {
   "desc": "ISO/IEC 27001:2022 gap assessment + DPDP Act 2023 readiness mapping for a fictional Indian fintech: all 93 Annex A controls, SoA, 26-risk register, CERT-In/RBI/PCI DSS context, policies, TPRM questionnaire and 30/60/90 roadmap. Portfolio exercise, not a certification audit.",
   "places": null,
-  "pushed": "2026-11-29",
+  "pushed": "2026-12-06",
   "status": null,
   "tag": "v1.0.0"
  },
@@ -100,7 +114,7 @@
  "vulnsight": {
   "desc": "Vulnerability assessment & remediation platform: Nmap → NVD CVE correlation (CVSS v2–v4), risk prioritization with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI · Celery · PostgreSQL · Next.js",
   "places": null,
-  "pushed": "2026-11-26",
+  "pushed": "2026-12-06",
   "status": null,
   "tag": null
  }
