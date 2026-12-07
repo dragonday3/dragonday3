@@ -51,8 +51,8 @@
  "appsec-pipeline": {
   "desc": "White-box AppSec: manual secure code review, custom Semgrep/CodeQL rules with held-out evaluation, SAST benchmark, CI security gate",
   "places": null,
-  "pushed": "2026-12-06",
-  "status": "protocol, manual review and custom rules are done. The pipeline has run on GitHub with its gate baselined (3 medium or low findings in the demo service). No benchmark has been run and there are no scan results",
+  "pushed": "2026-12-07",
+  "status": "done. The write-up is [`REPORT.md`](REPORT.md)",
   "tag": "rules-frozen-v1"
  },
  "credchain": {
