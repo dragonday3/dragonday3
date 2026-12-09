@@ -42,14 +42,14 @@
   "tag": null
  },
  "android-masvs-assessment": {
-  "desc": "Android MASVS v2 assessment of intentionally vulnerable training apps (pre-registered, method-coverage reporting)",
+  "desc": "Android security assessment mapped to OWASP MASVS v2 / MASTG: static analysis of InsecureBankv2, DIVA and UnCrackable L1-L3 with pre-registered expectations, CVSS v4 findings, a Frida script library and a YAML-to-PDF report. Training apps only. Dynamic testing in progress.",
   "places": null,
   "pushed": "2026-12-06",
   "status": null,
   "tag": null
  },
  "appsec-pipeline": {
-  "desc": "White-box AppSec: manual secure code review, custom Semgrep/CodeQL rules with held-out evaluation, SAST benchmark, CI security gate",
+  "desc": "White-box AppSec: manual source-to-sink review of NodeGoat, PyGoat and WebGoat; 21 custom Semgrep rules + 6 CodeQL queries; pre-registered held-out SAST benchmark on DVNA vs Semgrep/CodeQL defaults (results published as found); SHA-pinned GitHub Actions gate that blocks new high/critical findings.",
   "places": null,
   "pushed": "2026-12-08",
   "status": "done. The write-up is [`REPORT.md`](REPORT.md)",
@@ -91,7 +91,7 @@
   "tag": "v1.0.0"
  },
  "purple-detection-lab": {
-  "desc": "Detection-as-code purple-team lab: Sigma rules mapped to MITRE ATT&CK, converted to Splunk SPL, Sentinel KQL, Elastic and QRadar, and scored on held-out Windows EVTX plus a Docker attack chain against a pre-registered protocol and a SigmaHQ baseline. Work in progress: protocol published, rules next.",
+  "desc": "Detection-as-code lab: 50 original Sigma rules mapped to MITRE ATT&CK, converted to Splunk, Elastic, Sentinel KQL and QRadar, scored on held-out Windows EVTX against SigmaHQ. Plus threat hunts and a SOC playbook.",
   "places": null,
   "pushed": "2026-11-30",
   "status": "registered held-out run done; see [RESULTS.md](RESULTS.md)",
@@ -112,7 +112,7 @@
   "tag": "v0.1.0"
  },
  "vulnsight": {
-  "desc": "Vulnerability assessment & remediation platform: Nmap → NVD CVE correlation (CVSS v2–v4), risk prioritization with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI · Celery · PostgreSQL · Next.js",
+  "desc": "Vulnerability management platform: Nmap scans correlated to NVD CVEs (CVSS v2-v4), risk prioritisation with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI, Celery, PostgreSQL, Next.js.",
   "places": null,
   "pushed": "2026-12-06",
   "status": null,
