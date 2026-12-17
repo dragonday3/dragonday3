@@ -35,6 +35,12 @@ def readme(name):
         raise
 
 
+def clean(status):
+    """First sentence of a README status, markdown links/code reduced to their text."""
+    status = re.sub(r"\[`?([^\]`]+)`?\]\([^)]*\)", r"\1", " ".join(status.split()))
+    return status.split(". ")[0].strip(" .`")
+
+
 def main():
     out = {}
     for r in get(f"/users/{USER}/repos?per_page=100&sort=pushed"):
@@ -46,7 +52,7 @@ def main():
         out[r["name"]] = {
             "pushed": r["pushed_at"][:10],
             "tag": tags[0]["name"] if tags else None,
-            "status": " ".join(st.group(1).split()) if st else None,
+            "status": clean(st.group(1)) if st else None,
             "places": pl.group(1) if pl else None,
             "desc": r["description"],
         }
@@ -56,4 +62,5 @@ def main():
 
 
 if __name__ == "__main__":
+    assert clean("done. The write-up is [`REPORT.md`](REPORT.md).") == "done"
     main()

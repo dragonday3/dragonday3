@@ -23,8 +23,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api -H "Accept: application/vnd.github+json" \
-            "/search/commits?q=author:dragonday3&sort=author-date&order=desc&per_page=8" \
-            --jq '[.items[] | {repo:.repository.name, sha:(.sha[0:7]), date:(.commit.author.date[0:10]), msg:(.commit.message|split("\n")[0])}] | .[0:5]' \
+            "/search/commits?q=author:dragonday3&sort=author-date&order=desc&per_page=20" \
+            --jq '[.items[] | select(.commit.message | startswith("Merge ") | not) | {repo:.repository.name, sha:(.sha[0:7]), date:(.commit.author.date[0:10]), msg:(.commit.message|split("\n")[0])}] | .[0:5]' \
             > tools/recent_commits.json
           cat tools/recent_commits.json
 

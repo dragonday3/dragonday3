@@ -12,7 +12,7 @@ One Kali Linux terminal running tmux, five panes:
 Self-contained SVG, stdlib only. CSS animations play inside GitHub's image proxy.
 Run:  py -3.10 tools/gen.py
 """
-import os, html, json, math, datetime
+import os, re, html, json, math, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "terminal.svg")
@@ -62,7 +62,7 @@ def prompt(x, y, path, cmd):
 def recent_commits():
     try:
         with open(os.path.join(HERE, "recent_commits.json"), encoding="utf-8") as f:
-            return [c for c in json.load(f) if c.get("msg")][:5]
+            return [c for c in json.load(f) if c.get("msg") and not c["msg"].startswith("Merge ")][:5]
     except (OSError, ValueError):
         return []
 
@@ -89,11 +89,11 @@ def pane_neofetch(x, y):
         [("─" * 16, "dim")],
         [("name      ", "blue"), ("Kairavi Shah", "text")],
         [("role      ", "blue"), ("Red Team · GRC", "text")],
-        [("focus     ", "blue"), ("offsec · vuln research", "text")],
-        [("          ", "blue"), ("risk governance", "text")],
+        [("focus     ", "blue"), ("offsec · appsec · mobile", "text")],
+        [("          ", "blue"), ("detection eng · GRC", "text")],
         [("orbit     ", "blue"), ("space tech · geospatial", "text")],
         [("shell     ", "blue"), ("zsh · python3", "text")],
-        [("arsenal   ", "blue"), ("nmap burp msf wireshark", "text")],
+        [("arsenal   ", "blue"), ("semgrep codeql frida sigma", "text")],
         [("frameworks", "blue"), (" NIST·ISO27001·CIS", "text")],
         [("          ", "blue"), ("MITRE ATT&CK · OWASP", "text")],
     ]
@@ -115,6 +115,10 @@ SERVICES = {  # repo -> (port, shown name, description from the repo's README); 
     "redops": ("4444/tcp", "redops", "red team campaigns · ATT&CK TTPs · OPSEC"),
     "geovault": ("8080/tcp", "geovault", "geospatial web app · GeoServer · threat model"),
     "geovault-infra": ("6443/tcp", "geovault-infra", "terraform · hardened AWS ap-south-1"),
+    "appsec-pipeline": ("3000/tcp", "appsec-pipeline", "custom semgrep/codeql · SAST bench · CI gate"),
+    "android-masvs-assessment": ("5555/tcp", "android-masvs", "OWASP MASVS v2 · frida · CVSS v4 findings"),
+    "iso27001-dpdp-assessment": ("8000/tcp", "iso27001-dpdp", "93 Annex A controls · SoA · DPDP Act 2023"),
+    "purple-detection-lab": ("514/udp", "purple-lab", "50 sigma rules → splunk·kql·elastic·qradar"),
     "credchain": ("8443/tcp", "credchain", "solidity credential verification · sepolia"),
     "STEGANOGRAPHY-APPLICATION": ("31337/tcp", "stego", "PyQt6 image steganography · password lock"),
 }
@@ -141,12 +145,13 @@ def services(today=None):
         if name in SERVICES:
             port, shown, desc = SERVICES[name]
         elif age <= 30:
-            port, shown = f"{9000 + extra}/tcp", name.lower()[:14]
+            port, shown = f"{9000 + extra}/tcp", clip(name.lower(), 15)
             desc, extra = info.get("desc") or "new target — fingerprinting…", extra + 1
         else:
             continue
         state = "open" if age <= 30 else "filtered" if age <= 180 else "closed"
-        rows.append((port, shown, state, info.get("tag") or "dev", desc))
+        tag = info.get("tag") or ""
+        rows.append((port, shown, state, tag if re.match(r"v?\d", tag) else "dev", desc))
     return rows[:MAX_ROWS]
 
 
@@ -156,13 +161,13 @@ def pane_nmap(x, y):
     out.append(T(x, yy, [("Starting Nmap 7.95 ( https://nmap.org )", "dim")]))
     out.append(T(x, yy + LH, [("Nmap scan report for ", "text"), ("github.com/dragonday3", "cyan")]))
     out.append(T(x, yy + 2 * LH, [("Host is up (0.0031s latency).", "text")]))
-    out.append(T(x, yy + 3.5 * LH, [(f"{'PORT':<10}{'STATE':<9}{'SERVICE':<15}{'VERSION':<8}INFO", "yellow")], weight="bold"))
+    out.append(T(x, yy + 3.5 * LH, [(f"{'PORT':<10}{'STATE':<9}{'SERVICE':<16}{'VERSION':<9}INFO", "yellow")], weight="bold"))
     rows = services()
     col = {"open": "green", "filtered": "yellow", "closed": "red"}
     for i, (port, name, state, tag, desc) in enumerate(rows):
         out.append(T(x, yy + (4.5 + i) * LH, [
-            (f"{port:<10}", "text"), (f"{state:<9}", col[state]), (f"{name:<15}", "red"),
-            (f"{tag:<8}", "cyan"), (clip(desc, 45), "text")]))
+            (f"{port:<10}", "text"), (f"{state:<9}", col[state]), (f"{name:<16}", "red"),
+            (f"{clip(tag, 8):<9}", "cyan"), (clip(desc, 46), "text")]))
     ey = yy + (5 + MAX_ROWS) * LH
     out.append(T(x, ey, [("| vulners: ", "dim"), ("built from scratch in python — no black-box wrappers", "magenta")]))
     out.append(T(x, ey + LH, [("|_ ", "dim"), ("understand the attack before you automate it.", "magenta")]))
@@ -194,7 +199,7 @@ def pane_killchain(x, y, w):
 
 
 def pane_grc(x, y):
-    out = prompt(x, y, "~/grc", "grc risk --matrix --framework nist-csf")
+    out = prompt(x, y, "~/grc", "grc gap --iso27001 --dpdp --risks")
     yy = y + 2 * LH + 12
     cell, gap = 26, 3
     gx = x + 24
@@ -212,11 +217,11 @@ def pane_grc(x, y):
     out.append(T(x - 2, yy - 6, [("L", "dim")], anim=False))
     tx = gx + 5 * (cell + gap) + 14
     rows = [
-        [("NIST  ", "blue"), ("ID·PR·DE·RS·RC", "text")],
-        [("ISO   ", "blue"), ("27001 ISMS", "text")],
-        [("CIS   ", "blue"), ("v8 IG1→IG3", "text")],
-        [("MITRE ", "blue"), ("ATT&CK TTPs", "text")],
-        [("OWASP ", "blue"), ("Top10 · API", "text")],
+        [("ISO   ", "blue"), ("27001:2022 · 93 ctl", "text")],
+        [("SoA   ", "blue"), ("26-risk register", "text")],
+        [("DPDP  ", "blue"), ("Act 2023 readiness", "text")],
+        [("RBI   ", "blue"), ("CERT-In · PCI DSS", "text")],
+        [("MITRE ", "blue"), ("ATT&CK · Sigma", "text")],
     ]
     for i, r in enumerate(rows):
         out.append(T(tx, yy + 14 + i * (LH + 8), r, size=12))
