@@ -14,6 +14,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "repos.json")
 STATUS_RE = re.compile(r"\*\*Status:\s*(.+?)\.?\*\*", re.S)
 PLACES_RE = re.compile(r"([\d,]{4,}) real places")
+HELDOUT_RE = re.compile(r"ours (\d+)/(\d+).*?SigmaHQ (\d+)/\d+")
+
+
+def heldout():
+    """purple-detection-lab's ATT&CK Navigator layer -> [[technique, ours, sigmahq, files], ...]."""
+    layer = json.loads(base64.b64decode(get(f"/repos/{USER}/purple-detection-lab/contents/layers/heldout_detection.json")["content"]))
+    rows = []
+    for t in layer["techniques"]:
+        m = HELDOUT_RE.search(t.get("comment", ""))
+        if m:
+            rows.append([t["techniqueID"], int(m[1]), int(m[3]), int(m[2])])
+    return rows
 
 
 def get(path):
@@ -56,11 +68,14 @@ def main():
             "places": pl.group(1) if pl else None,
             "desc": r["description"],
         }
+    if "purple-detection-lab" in out:
+        out["purple-detection-lab"]["heldout"] = heldout()
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False, sort_keys=True)
     print("wrote", OUT, len(out), "repos")
 
 
 if __name__ == "__main__":
+    assert HELDOUT_RE.search("ours 7/19 (37%); SigmaHQ 11/19 (58%)").groups() == ("7", "19", "11")
     assert clean("done. The write-up is [`REPORT.md`](REPORT.md).") == "done"
     main()

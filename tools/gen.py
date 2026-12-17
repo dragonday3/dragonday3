@@ -4,7 +4,7 @@
 One Kali Linux terminal running tmux, five panes:
   0 neofetch   skull logo + profile
   1 nmap       Kairavi's repos as services; state/version live from tools/repos.json (tools/fetch.py)
-  2 redops     kill chain, animated sweep
+  2 purple     held-out ATT&CK detection rates, her 50 Sigma rules vs SigmaHQ (purple-detection-lab, via repos.json)
   3 grc        5x5 likelihood x impact risk matrix + frameworks
   4 git log    live recent commits (tools/recent_commits.json, written by the Action) + cert roadmap
   5 geo        orbit animation + live geovault/geovault-infra status + NDVI raster with a satellite scan pass
@@ -25,10 +25,10 @@ C = dict(
 FONT = "'JetBrains Mono','Fira Code','Cascadia Code','DejaVu Sans Mono',ui-monospace,monospace"
 FS, LH = 13, 18
 CW = FS * 0.6                     # monospace advance
-W, H = 1200, 1030
+W, H = 1200, 1084
 TOP, STATUS = 34, 26              # window title bar, tmux status bar
-MID = 380                         # y where the middle row of panes starts
-GEO = 754                         # y where the full-width geo pane starts
+MID = 434                         # y where the middle row of panes starts
+GEO = 808                         # y where the full-width geo pane starts
 
 _delay = [0.0]
 
@@ -122,7 +122,7 @@ SERVICES = {  # repo -> (port, shown name, description from the repo's README); 
     "credchain": ("8443/tcp", "credchain", "solidity credential verification · sepolia"),
     "STEGANOGRAPHY-APPLICATION": ("31337/tcp", "stego", "PyQt6 image steganography · password lock"),
 }
-MAX_ROWS = 7
+MAX_ROWS = 10
 
 
 def repos():
@@ -177,24 +177,38 @@ def pane_nmap(x, y):
     return out
 
 
-STAGES = ["recon", "weaponize", "deliver", "exploit", "persist", "lateral", "exfil"]
-ASK = ["what can an attacker see?", "what exploits fit the surface?", "how does the payload land?",
-       "where does execution occur?", "how does an attacker stay?", "what else is reachable?",
-       "what leaves the network?"]
+TECHNIQUES = {  # ATT&CK id -> short name for the purple pane
+    "T1003": "cred dump", "T1021": "remote svcs", "T1047": "WMI", "T1053": "sched task",
+    "T1059": "powershell", "T1070": "log clear", "T1098": "acct manip", "T1110": "bruteforce",
+    "T1136": "acct add", "T1543": "svc create", "T1547": "autostart", "T1558": "kerberoast",
+    "T1562": "evasion",
+}
 
 
-def pane_killchain(x, y, w):
-    out = prompt(x, y, "~/redops", "redops chain --mode=assume-breach")
-    yy = y + 2 * LH + 12
-    bh = 24
-    for i, (s, q) in enumerate(zip(STAGES, ASK)):
-        ry = yy + i * (bh + 6)
-        out.append(f'<rect x="{x:.1f}" y="{ry:.1f}" width="{w - 24:.1f}" height="{bh}" rx="3" fill="none" stroke="{C["border"]}"/>')
-        out.append(T(x + 8, ry + 16, [(f"{i + 1}. ", "dim"), (f"{s:<10}", "red"), (q, "text")], anim=False))
-    # sweep highlight walking down the chain
-    out.append(f'<rect class="sweep" x="{x:.1f}" y="{yy:.1f}" width="{w - 24:.1f}" height="{bh}" rx="3" '
-               f'fill="{C["red"]}" fill-opacity="0.16" stroke="{C["red"]}"/>')
-    out.append(T(x, yy + 7 * (bh + 6) + 14, [("[+] ", "green"), ("build the chain. then break every link.", "text")]))
+def pane_purple(x, y):
+    """Held-out detection per technique: her 50 Sigma rules (bar) vs SigmaHQ's 794 (tick)."""
+    out = prompt(x, y, "~/purple", "sigma-eval --heldout evtx-to-mitre")
+    rows = repos().get("purple-detection-lab", {}).get("heldout") or []
+    yy = y + 2 * LH + 10
+    if not rows:
+        out.append(T(x, yy, [("no held-out run yet", "dim")]))
+        return out
+    bx, bw, step = x + 17 * CW, 150, 19
+    out.append(T(x, yy, [(f"{'TECHNIQUE':<17}", "yellow"), (f"{'DETECTED':<20}", "yellow"), ("OURS SIGMA", "yellow")], weight="bold"))
+    for i, (tid, ours, sigma, n) in enumerate(rows[:13]):
+        ry = yy + 8 + (i + 1) * step
+        po, ps = ours / n, sigma / n
+        out.append(T(x, ry, [(tid + " ", "dim"), (TECHNIQUES.get(tid, "")[:10], "text")], anim=False))
+        out.append(f'<rect x="{bx:.1f}" y="{ry - 9:.1f}" width="{bw}" height="9" rx="2" fill="{C["border"]}"/>')
+        out.append(f'<rect class="bar" style="animation-delay:{0.3 + i * 0.08:.2f}s" x="{bx:.1f}" y="{ry - 9:.1f}" '
+                   f'width="{max(po * bw, 1):.1f}" height="9" rx="2" fill="{C["magenta"]}"/>')
+        out.append(f'<rect x="{bx + ps * bw - 1:.1f}" y="{ry - 12:.1f}" width="2" height="15" fill="{C["blue"]}"/>')
+        out.append(T(bx + bw + 10, ry, [(f"{po:>4.0%}", "magenta"), (f" {ps:>4.0%}", "blue")], anim=False))
+    so, ss, sn = (sum(r[k] for r in rows) for k in (1, 2, 3))
+    fy = yy + 8 + 14 * step - 2
+    out.append(T(x, fy, [("ours ", "magenta"), (f"{so}/{sn} files ({so / sn:.1%})", "text"),
+                         (" · SigmaHQ ", "blue"), (f"{ss}/{sn} ({ss / sn:.1%})", "text")], size=12))
+    out.append(T(x, fy + LH, [("[+] ", "green"), ("50 rules vs 794 · pre-registered run", "text")], size=12))
     return out
 
 
@@ -325,7 +339,7 @@ def build():
     panes = []
     panes += pane_neofetch(p, TOP + p + 12)
     panes += pane_nmap(470 + p, TOP + p + 12)
-    panes += pane_killchain(cols[0] + p, MID + p + 12, cols[1] - cols[0])
+    panes += pane_purple(cols[0] + p, MID + p + 12)
     panes += pane_grc(cols[1] + p, MID + p + 12)
     panes += pane_git(cols[2] + p, MID + p + 12, cols[3] - cols[2])
     panes += pane_geo(p, GEO + p + 12)
@@ -346,7 +360,7 @@ def build():
     ] + [f'<circle cx="{W - 20 - i * 22}" cy="17" r="6" fill="{C[k]}"/>' for i, k in enumerate(["red", "yellow", "green"])]
     status = [
         f'<rect y="{bot}" width="{W}" height="{STATUS}" fill="{C["tmux"]}"/>',
-        T(10, bot + 18, [("[kairavi] 0:neofetch  1:nmap*  2:redops  3:grc  4:git  5:geo", "#0b0f17")], anim=False, weight="bold"),
+        T(10, bot + 18, [("[kairavi] 0:neofetch  1:nmap*  2:purple  3:grc  4:git  5:geo", "#0b0f17")], anim=False, weight="bold"),
         T(W - 10, bot + 18, [('"kali" · the quieter you become, the more you are able to hear', "#0b0f17")],
           anim=False, anchor="end"),
     ]
@@ -357,8 +371,8 @@ text{{font-family:{FONT};}}
 @keyframes in{{to{{opacity:1;}}}}
 .cur{{animation:blink 1s steps(1) infinite;animation-delay:{end:.2f}s;opacity:0;}}
 @keyframes blink{{0%{{opacity:1;}}50%{{opacity:0;}}}}
-.sweep{{animation:sweep 7s steps(7) infinite;}}
-@keyframes sweep{{from{{transform:translateY(0);}}to{{transform:translateY({7 * 30}px);}}}}
+.bar{{transform-box:fill-box;transform-origin:left;animation:grow 1.2s ease-out both;}}
+@keyframes grow{{from{{transform:scaleX(0);}}}}
 .hot{{animation:hot 2s ease-in-out infinite alternate;}}
 @keyframes hot{{to{{fill-opacity:.95;}}}}
 .scan{{opacity:.8;animation:scan 5s linear infinite;}}
