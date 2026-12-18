@@ -191,6 +191,13 @@
   "status": null,
   "tag": "v0.1.0"
  },
+ "satellite-ground-segment-assessment": {
+  "desc": "Space-sector threat model and GRC assessment of a fictional small-satellite operator (SPARTA, CCSDS 350.1-G, NIST IR 8401, India regulatory layer). Portfolio exercise.",
+  "places": null,
+  "pushed": "2026-12-18",
+  "status": null,
+  "tag": null
+ },
  "vulnsight": {
   "desc": "Vulnerability management platform: Nmap scans correlated to NVD CVEs (CVSS v2-v4), risk prioritisation with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI, Celery, PostgreSQL, Next.js.",
   "places": null,
