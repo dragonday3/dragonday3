@@ -196,7 +196,7 @@
   "places": null,
   "pushed": "2026-12-19",
   "status": null,
-  "tag": "profile-v1"
+  "tag": "v1.0.0"
  },
  "vulnsight": {
   "desc": "Vulnerability management platform: Nmap scans correlated to NVD CVEs (CVSS v2-v4), risk prioritisation with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI, Celery, PostgreSQL, Next.js.",
