@@ -205,6 +205,13 @@
   "status": null,
   "tag": "v1.0.0"
  },
+ "soc-kql-lab": {
+  "desc": "KQL investigations and detection-rule tests on public Windows attack recordings, run in a free Azure Data Explorer cluster",
+  "places": null,
+  "pushed": "2026-12-24",
+  "status": null,
+  "tag": "cases-v1"
+ },
  "vulnsight": {
   "desc": "Vulnerability management platform: Nmap scans correlated to NVD CVEs (CVSS v2-v4), risk prioritisation with CISA KEV + EPSS, Nessus/OpenVAS import, rescan-based fix verification and SLA tracking. Benchmarked on 8 vulnerable Docker targets. FastAPI, Celery, PostgreSQL, Next.js.",
   "places": null,
