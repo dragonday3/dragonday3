@@ -69,6 +69,13 @@
   "status": null,
   "tag": "v0.2.1"
  },
+ "gdpr-dpdp-privacy-programme": {
+  "desc": "Privacy programme for a fictional HR software company under the GDPR and India's DPDP Act: data map, RoPA, DPIA and tests on synthetic data",
+  "places": null,
+  "pushed": "2026-12-28",
+  "status": null,
+  "tag": null
+ },
  "geovault": {
   "desc": null,
   "places": "29,402",
